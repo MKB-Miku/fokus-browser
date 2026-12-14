@@ -1,0 +1,17 @@
+{
+  "name": "aischool-fokus-browser",
+  "version": "1.0.0",
+  "description": "Gesperrter Fokus-Browser, der nur die AI-SCHOOL öffnet",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "setup": "electron . --setup",
+    "test": "node --test test/rules.test.js",
+    "test:e2e": "node test/e2e.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "playwright-core": "^1.66.0"
+  },
+  "private": true
+}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-SCHOOL Fokus-Browser</title>
+<meta name="description" content="Ein kleiner Electron-Browser, der nur die AI-SCHOOL öffnet und während der Fokuszeit alle anderen Seiten sperrt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111;--bg2:#1b1a17;--ink:#f4efe3;--mute:#b9b2a3;--gold:#e7b53c;--red:#f08a7a;--ok:#7ad08a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(36px,5.5vw,56px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:21px}
+p{max-width:68ch}
+a{color:var(--gold)}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:#111e;backdrop-filter:blur(6px);border-bottom:1px solid #2a2824;padding:10px max(5vw,16px)}
+nav .in{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav b{font-family:"Baloo 2";font-size:20px;margin-right:auto}
+nav b span,.gold{color:var(--gold)}
+nav a{color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--gold)}
+.hero{background:radial-gradient(120% 90% at 80% 0%,#2a2417 0%,#111 60%)}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lead{font-size:18px;color:var(--mute)}
+button,.btn{font:600 16px Inter,sans-serif;border:0;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--gold);color:#111;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid #4a463e}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+#dlMsg{font-size:14px;color:var(--mute);min-height:1.4em;margin-top:10px}
+/* Monitor mit echtem Bildschirmfoto */
+.screen{position:relative;padding-bottom:28px}
+.mon{background:linear-gradient(160deg,#3a3833,#1d1c19);border-radius:16px;padding:12px 12px 16px;box-shadow:0 30px 60px #000a,inset 0 1px 0 #6a6558}
+.mon img{display:block;width:100%;border-radius:6px}
+.stand{width:22%;height:26px;margin:0 auto;background:linear-gradient(#2c2a26,#171614);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.stand+div{width:40%;height:8px;margin:0 auto;border-radius:6px;background:#26241f}
+.barshot{position:absolute;left:-4%;width:88%;max-width:none;bottom:8px;border-radius:8px;box-shadow:0 14px 30px #000c;border:1px solid #4a463e}
+.tag{position:absolute;font:600 13px Inter;background:var(--bg2);border:1px solid var(--gold);color:var(--ink);padding:4px 10px;border-radius:999px}
+.t1{top:-12px;right:6%}.t2{bottom:-20px;right:0}
+/* Schritte */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:s;list-style:none;padding:0;margin:24px 0 0}
+.steps li{background:var(--bg2);border-radius:14px;padding:18px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);font:800 34px "Baloo 2";color:var(--gold);display:block;line-height:1}
+.steps b{display:block;margin:6px 0 4px}
+.steps span{color:var(--mute);font-size:15px}
+.alt{background:var(--bg2)}
+.alt .steps li{background:var(--bg)}
+/* Code */
+.code{background:#0a0a0a;border:1px solid #2e2b26;border-radius:12px;margin:14px 0;overflow:hidden}
+.code div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;border-bottom:1px solid #2e2b26;font-size:14px;color:var(--mute)}
+.code button{padding:6px 12px;min-height:36px;font-size:14px}
+pre{margin:0;padding:14px;overflow-x:auto;font:15px/1.6 ui-monospace,Consolas,monospace}
+pre i{color:#8a8476;font-style:normal}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{padding:10px 0 10px 34px;border-bottom:1px solid #2a2824;position:relative}
+ul.chk li::before{position:absolute;left:0;top:9px;font:800 20px "Baloo 2"}
+.yes li::before{content:"✓";color:var(--ok)}
+.no li::before{content:"✕";color:var(--red)}
+.note{border-left:4px solid var(--gold);background:#1f1c15;padding:14px 18px;border-radius:0 10px 10px 0;margin-top:22px}
+/* Aufbau */
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.files div{background:var(--bg);border-radius:12px;padding:14px 16px}
+.files code{color:var(--gold);font-size:15px}
+.files p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
+.ideas p{color:var(--mute);margin:0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0;font-size:15px}
+.flow span{background:var(--bg);border:1px solid #3a372f;border-radius:10px;padding:8px 12px}
+.flow span.g{border-color:var(--gold);color:var(--gold)}
+.flow em{color:var(--mute);font-style:normal}
+footer{color:var(--mute);font-size:14px;border-top:1px solid #2a2824}
+@media(max-width:900px){.hero .in,.two,.ideas{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}nav a{font-size:14px}}
+</style>
+</head>
+<body>
+<nav><div class="in"><b>AI-SCHOOL <span>Fokus</span></b><a href="#ablauf">Ablauf</a><a href="#einrichten">Einrichten</a><a href="#grenzen">Grenzen</a><a href="#aufbau">Aufbau</a></div></nav>
+
+<header class="band hero"><div class="in">
+  <div>
+    <h1>Ein Fenster. Nur Lernen.</h1>
+    <p class="lead">Der Fokus-Browser öffnet ausschließlich deine AI-SCHOOL, im Vollbild und mit Timer. Bis die Fokuszeit vorbei ist, bleiben YouTube, Social Media und alle anderen Seiten gesperrt.</p>
+    <div class="row">
+      <a class="btn" id="dl" href="fokus-browser.zip" download>Quellcode als ZIP laden</a>
+      <a class="btn ghost" href="#einrichten">So richtest du ihn ein</a>
+    </div>
+    <p id="dlMsg">Kostenlos, Electron-Projekt für Windows, macOS und Linux.</p>
+  </div>
+  <div class="screen">
+    <div class="mon"><img src="bilder/start.png" alt="Startbildschirm des Fokus-Browsers: Auswahl 25, 45, 60 oder 90 Minuten"></div>
+    <div class="stand"></div><div></div>
+    <img class="barshot" src="bilder/leiste.png" alt="Leiste während der Fokuszeit mit Restzeit und Beenden-Knopf">
+    <span class="tag t1">Startbildschirm</span>
+    <span class="tag t2">Leiste während der Fokuszeit</span>
+  </div>
+</div></header>
+
+<section class="band" id="ablauf"><div class="in">
+  <h2>So läuft eine Fokuszeit ab</h2>
+  <ol class="steps">
+    <li><b>Dauer wählen</b><span>25, 45, 60 oder 90 Minuten.</span></li>
+    <li><b>Vollbild</b><span>Die AI-SCHOOL öffnet sich, oben läuft die Restzeit.</span></li>
+    <li><b>Sperren</b><span>Links zu anderen Seiten werden gestoppt, Popups öffnen sich nicht.</span></li>
+    <li><b>Kein schnelles Schließen</b><span>X, Alt+F4 und Cmd+Q werden abgefangen. Notausgang: einen Satz abtippen.</span></li>
+    <li><b>Geschafft</b><span>Die Leiste meldet das Ende, die Statistik zählt mit.</span></li>
+  </ol>
+</div></section>
+
+<section class="band alt" id="einrichten"><div class="in two">
+  <div>
+    <h2>Einrichten in drei Befehlen</h2>
+    <p>Du brauchst <a href="https://nodejs.org">Node.js</a> (LTS-Version). Entpacke die ZIP, öffne im Ordner <code>fokus-browser</code> ein Terminal und tippe:</p>
+    <div class="code"><div>Einmalig<button type="button" data-copy="a">Kopieren</button></div><pre id="a">npm install
+npm run setup</pre></div>
+    <p><code>npm install</code> lädt Electron (etwa 100 MB). <code>npm run setup</code> öffnet ein normales Fenster ohne Sperren: Dort meldest du dich einmal bei claude.ai an und schließt es wieder. Die Anmeldung bleibt gespeichert.</p>
+    <div class="code"><div>Ab jetzt immer<button type="button" data-copy="b">Kopieren</button></div><pre id="b">npm start</pre></div>
+  </div>
+  <div>
+    <h3>Erlaubte Seiten anpassen</h3>
+    <p>Alles steht in <code>config.json</code>. Willst du zum Beispiel Wikipedia zum Nachschlagen erlauben, kommt eine Zeile dazu:</p>
+    <div class="code"><div>config.json<button type="button" data-copy="c">Kopieren</button></div><pre id="c">"allowed": [
+  { "host": "claude.ai", "paths": ["/artifact/", "/login", "/magic-link"] },
+  { "host": "de.wikipedia.org" }
+]</pre></div>
+    <p><code>"*.domain.de"</code> erlaubt eine Domain mit allen Subdomains. Ohne <code>paths</code> ist die ganze Domain erlaubt.</p>
+    <p class="note">Tipp zur Anmeldung: Nimm den <b>E-Mail-Code</b>. „Mit Google anmelden“ wird von Google in selbst gebauten Browsern manchmal blockiert.</p>
+  </div>
+</div></section>
+
+<section class="band" id="grenzen"><div class="in">
+  <h2>Was er sperrt und was nicht</h2>
+  <div class="two">
+    <div><h3 class="gold">Gesperrt</h3><ul class="chk yes">
+      <li>Jede Seite, die nicht in <code>config.json</code> steht</li>
+      <li>Der normale Claude-Chat, nur die AI-SCHOOL ist offen</li>
+      <li>Popups und neue Fenster</li>
+      <li>Schließen per X, Alt+F4, Cmd+Q während der Fokuszeit</li>
+      <li>Entwicklertools und Menü-Tastenkürzel</li>
+    </ul></div>
+    <div><h3>Nicht gesperrt</h3><ul class="chk no">
+      <li>Andere Programme, Alt+Tab und die Windows-Taste</li>
+      <li>Strg+Alt+Entf und der Task-Manager</li>
+      <li>Dein Handy</li>
+    </ul>
+    <p>Das kann keine normale App verhindern, nur das Betriebssystem selbst: unter Windows der „Zugewiesene Zugriff“, unter macOS die Bildschirmzeit. Beides kannst du zusätzlich einschalten.</p></div>
+  </div>
+  <p class="note">Diese Webseite ist die Projektseite, nicht der Fokus-Browser selbst. Eine Webseite kann deinen Browser nicht sperren. Das schafft nur das Programm, das du mit <code>npm start</code> startest.</p>
+</div></section>
+
+<section class="band alt" id="aufbau"><div class="in">
+  <h2>Wie er gebaut ist</h2>
+  <p>Electron ist Chromium plus Node.js in einem Programm. VS Code und Discord sind genauso gebaut. Der Fokus-Browser legt zwei Ansichten in ein Fenster: oben die eigene Leiste, darunter die AI-SCHOOL.</p>
+  <div class="flow"><span>Klick auf einen Link</span><em>→</em><span class="g">will-navigate</span><em>→</em><span>rules.js: steht er auf der Erlaubt-Liste?</span><em>→</em><span>ja: laden</span><em>/</em><span>nein: stoppen und „Gesperrt“ melden</span></div>
+  <div class="ideas">
+    <div><h3>Erlaubt-Liste statt Sperrliste</h3><p>Alles ist verboten, außer es steht ausdrücklich in der Liste. Eine Sperrliste müsste jede Ablenkungsseite der Welt kennen.</p></div>
+    <div><h3>Getrennte Prozesse</h3><p>Die Webseiten dürfen kein Node.js nutzen. Über preload.js bekommt die Leiste genau sechs Funktionen, mehr nicht.</p></div>
+    <div><h3>Notausgang mit Reibung</h3><p>Abbrechen kostet etwas Aufwand: einen Satz abtippen, Einfügen ist gesperrt. Das bremst den spontanen Impuls, und du sperrst dich trotzdem nie aus.</p></div>
+    <div><h3>Getestet</h3><p>4 Tests prüfen die Regeln, auch Tricks wie claude.ai@fremde-seite.de. 14 Prüfungen starten das echte Programm gegen eine lokale Testseite.</p></div>
+  </div>
+  <div class="files" id="files"></div>
+</div></section>
+
+<footer class="band"><div class="in">AI-SCHOOL Fokus-Browser · Electron 45 · gebaut als Lernprojekt. Mit einem echten claude.ai-Login noch ungetestet.</div></footer>
+
+<script>
+{
+  const ROLE = {
+    "src/main.js": "Hauptprozess: Fenster, Kiosk-Modus, Timer, Türsteher für jede Navigation",
+    "src/rules.js": "Reine Logik: Ist diese Adresse erlaubt?",
+    "src/preload.js": "Sichere Brücke zwischen Leiste und Hauptprozess",
+    "src/bar.js": "Startbildschirm, Leiste, Notausgang-Dialog",
+    "config.json": "Startadresse, erlaubte Seiten, Zeiten, Notausgang-Satz",
+    "test/e2e.js": "Startet das echte Programm und klickt sich durch",
+  };
+  const box = document.getElementById("files");
+  for (const [k, v] of Object.entries(ROLE)) {
+    const d = document.createElement("div");
+    const c = document.createElement("code"); c.textContent = k;
+    const p = document.createElement("p"); p.textContent = v;
+    d.append(c, p); box.append(d);
+  }
+
+  for (const b of document.querySelectorAll("[data-copy]")) {
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = "Kopiert"; }
+      catch { b.textContent = "Bitte markieren"; }
+      setTimeout(() => (b.textContent = "Kopieren"), 1800);
+    });
+  }
+
+}
+</script>
+</body>
+</html>

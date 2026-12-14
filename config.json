@@ -1,0 +1,8 @@
+{
+  "startUrl": "https://claude.ai/artifact/8aQHbf6dKe1gySr8423pN6",
+  "allowed": [
+    { "host": "claude.ai", "paths": ["/artifact/", "/login", "/magic-link"] }
+  ],
+  "durations": [25, 45, 60, 90],
+  "emergencyPhrase": "Ich breche meine Fokuszeit bewusst ab"
+}

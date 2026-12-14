@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- CSP: Diese Seite darf nur ihren eigenen Code ausführen und nichts aus dem Internet laden. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Fokus</title>
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+  <!-- Startbildschirm: Dauer wählen -->
+  <section id="start" hidden>
+    <h1>AI-SCHOOL <span>Fokus</span></h1>
+    <p>Wie lange willst du konzentriert lernen? Bis die Zeit um ist, bleibt nur die AI-SCHOOL offen.</p>
+    <div id="durations"></div>
+    <p class="small" id="stats"></p>
+    <button id="quitStart" class="ghost">Beenden</button>
+  </section>
+
+  <!-- Leiste oben während der Fokuszeit -->
+  <header id="bar" hidden>
+    <strong>AI-SCHOOL <span>Fokus</span></strong>
+    <button id="home" class="ghost" title="Zurück zur Startseite der AI-SCHOOL">Startseite</button>
+    <span id="time" aria-live="polite"></span>
+    <span id="msg"></span>
+    <button id="quit">Beenden</button>
+  </header>
+
+  <!-- Notausgang -->
+  <dialog id="exit">
+    <p>Deine Fokuszeit läuft noch. Wenn du wirklich abbrechen willst, tippe diesen Satz ab:</p>
+    <p><em id="phrase"></em></p>
+    <input id="phraseInput" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <button id="stay">Weiterlernen</button>
+      <button id="abort" class="ghost">Abbrechen</button>
+    </div>
+    <p id="wrong" class="small" hidden>Der Satz stimmt nicht genau.</p>
+  </dialog>
+<script src="bar.js"></script>
+</body>
+</html>
