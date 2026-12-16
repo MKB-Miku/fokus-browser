@@ -14,6 +14,53 @@ function showMsg(text) {
   msgTimer = setTimeout(() => ($("msg").textContent = ""), 6000);
 }
 
+// Hilfsfunktion: Liste mit Textzeilen füllen. textContent statt innerHTML, damit nichts aus deinen
+// Notizen als HTML ausgeführt wird.
+function fillList(ul, items, make) {
+  ul.replaceChildren(...items.map((it) => {
+    const li = document.createElement("li");
+    make(li, it);
+    return li;
+  }));
+}
+
+function renderAblauf(a) {
+  const info = $("ablaufInfo");
+  const lists = [$("steps"), $("devlog"), $("media")];
+  lists.forEach((ul) => ul.replaceChildren());
+  $("progress").hidden = $("devlogHead").hidden = $("mediaHead").hidden = true;
+
+  if (!a.configured) return (info.textContent = "Noch kein Projektordner eingestellt (config.json → projectDir).");
+  if (a.missing) return (info.textContent = `Projektordner nicht gefunden: ${a.dir}`);
+
+  if (a.steps === null) info.textContent = "Keine Plan.md im Projektordner.";
+  else if (!a.steps.length) info.textContent = "Plan.md hat noch keine Checkboxen (- [ ] Schritt).";
+  else {
+    const done = a.steps.filter((x) => x.done).length;
+    info.textContent = `${done} von ${a.steps.length} Schritten erledigt`;
+    $("progress").hidden = false;
+    $("progressFill").style.width = `${Math.round((done / a.steps.length) * 100)}%`;
+    fillList($("steps"), a.steps, (li, x) => {
+      li.textContent = (x.done ? "✓ " : "○ ") + x.text;
+      if (x.done) li.className = "done";
+    });
+  }
+  if (a.devlog && a.devlog.length) {
+    $("devlogHead").hidden = false;
+    fillList($("devlog"), a.devlog, (li, e) => {
+      const b = document.createElement("strong");
+      b.textContent = e.title;
+      li.append(b, e.preview ? ` – ${e.preview}` : "");
+    });
+  }
+  if (a.media.length) {
+    $("mediaHead").hidden = false;
+    fillList($("media"), a.media, (li, m) => {
+      li.textContent = `${m.name} (${new Date(m.mtime).toLocaleDateString("de-DE")})`;
+    });
+  }
+}
+
 function render() {
   const s = state;
   $("start").hidden = !(s.phase === "start" && !s.setup);
@@ -39,6 +86,7 @@ window.fokus.onState((s) => {
   }
   const st = s.stats;
   $("stats").textContent = `Bisher: ${st.done} Fokuszeiten geschafft (${st.minutes} min), ${st.aborted} abgebrochen.`;
+  if (s.ablauf) renderAblauf(s.ablauf);
   if (s.blocked) showMsg(`Gesperrt: ${s.blocked}`);
   if (s.exitBlocked && !$("exit").open) {
     $("wrong").hidden = true;
@@ -54,6 +102,7 @@ window.fokus.onState((s) => {
 setInterval(() => state && render(), 1000);
 
 $("quit").onclick = () => window.fokus.quit();
+$("refresh").onclick = () => window.fokus.refresh();
 $("quitStart").onclick = () => window.fokus.quit();
 $("home").onclick = () => window.fokus.home();
 $("exit").addEventListener("close", () => window.fokus.overlay(false));
