@@ -8,6 +8,7 @@ function loadConfig() {
   if (!cfg.startUrl || !Array.isArray(cfg.allowed)) throw new Error("config.json braucht startUrl und allowed");
   cfg.durations = cfg.durations || [25, 45, 60, 90];
   cfg.emergencyPhrase = cfg.emergencyPhrase || "Ich breche meine Fokuszeit bewusst ab";
+  cfg.projectDir = cfg.projectDir || ""; // optional: Projektordner für den Ablauf
   return cfg;
 }
 

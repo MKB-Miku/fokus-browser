@@ -36,12 +36,13 @@ kann in selbst gebauten Browsern von Google blockiert werden („Browser nicht s
 | Datei | Aufgabe |
 |---|---|
 | `src/main.js` | Hauptprozess: Fenster, Kiosk-Modus, Timer, „Türsteher“ für jede Navigation, Schließen abfangen |
+| `src/ablauf.js` | Liest Plan.md, Devlog.md und Aufnahmen aus dem Projektordner (nur lesen) |
 | `src/rules.js` | Reine Logik: Ist diese Adresse erlaubt? (Erlaubt-Liste) |
 | `src/config.js` | Liest `config.json` |
 | `src/preload.js` | Sichere Brücke zwischen Leiste und Hauptprozess (nur 6 Funktionen) |
 | `src/bar.html/.css/.js` | Startbildschirm, Leiste oben, Notausgang-Dialog |
 | `config.json` | Startadresse, erlaubte Seiten, Zeiten, Notausgang-Satz |
-| `test/` | 4 Unit-Tests für die Regeln, 14 Prüfungen mit dem echten Programm |
+| `test/` | 8 Unit-Tests (Regeln und Ablauf), 14 Prüfungen mit dem echten Programm |
 
 ## Einstellungen (`config.json`)
 
@@ -59,6 +60,25 @@ kann in selbst gebauten Browsern von Google blockiert werden („Browser nicht s
 - `host`: genaue Domain, oder `*.domain.de` für die Domain mit allen Subdomains.
 - `paths` (optional): nur diese Bereiche. `/login` erlaubt `/login` und `/login/...`, aber nicht `/loginxyz`.
 - Willst du z. B. Wikipedia zum Nachschlagen erlauben: `{ "host": "de.wikipedia.org" }` hinzufügen.
+
+## Ablauf: dein Projektstand auf dem Startbildschirm
+
+Trägst du in `config.json` einen Projektordner ein, zeigt der Startbildschirm, wo du gerade stehst:
+
+```json
+"projectDir": "C:/Users/DEINNAME/Obsidian/Mikora Motion"
+```
+
+Gelesen wird (alles optional, die App ändert nichts im Ordner):
+
+| Datei im Projektordner | Was angezeigt wird |
+|---|---|
+| `Plan.md` | Checkboxen `- [x] erledigt` / `- [ ] offen` als Fortschrittsbalken und Liste |
+| `Devlog.md` | die 3 neuesten Einträge mit `## 2026-12-16 Titel` und der ersten Zeile darunter |
+| `06 Aufnahmen/` | die 3 neuesten Videos oder Bilder (nur Name und Datum) |
+
+Mit „Aktualisieren“ liest die App den Ordner neu ein, zum Beispiel nachdem du in Obsidian etwas abgehakt hast.
+Unter Windows im Pfad `/` statt `\` verwenden (oder `\\`), sonst ist die JSON-Datei ungültig.
 
 ## Ehrliche Grenzen
 

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "electron .",
     "setup": "electron . --setup",
-    "test": "node --test test/rules.test.js",
+    "test": "node --test test/rules.test.js test/ablauf.test.js",
     "test:e2e": "node test/e2e.js"
   },
   "devDependencies": {

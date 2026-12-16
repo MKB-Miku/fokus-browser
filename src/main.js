@@ -11,6 +11,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { loadConfig } = require("./config");
 const { isAllowed } = require("./rules");
+const { readAblauf } = require("./ablauf");
 
 const SETUP = process.argv.includes("--setup"); // Einrichtungsmodus: normales Fenster, keine Sperren (zum Anmelden)
 const BAR_HEIGHT = 56;
@@ -57,6 +58,7 @@ function sendState(extra = {}) {
     durations: config.durations,
     phrase: config.emergencyPhrase,
     stats: readStats(),
+    ablauf: readAblauf(config.projectDir), // dein Projektstand aus dem Projektordner (nur lesen)
     ...extra,
   });
 }
@@ -158,6 +160,7 @@ ipcMain.on("start", (_e, minutes) => startFocus(Number(minutes)));
 ipcMain.on("home", () => content.webContents.loadURL(config.startUrl));
 ipcMain.on("overlay", (_e, on) => { overlay = Boolean(on); layout(); });
 ipcMain.on("quit", () => tryQuit());
+ipcMain.on("refresh", () => sendState()); // Ablauf neu einlesen
 ipcMain.on("emergency", (_e, text) => {
   // Notausgang: absichtlich etwas Aufwand (Satz abtippen), damit Abbrechen eine bewusste Entscheidung ist.
   if (phase !== "focus" || String(text).trim() !== config.emergencyPhrase) return sendState({ wrongPhrase: true });

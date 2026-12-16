@@ -19,3 +19,14 @@ dialog { background: #1c1c1c; color: var(--fg); border: 2px solid var(--gold); b
 dialog::backdrop { background: rgba(0,0,0,.7); }
 dialog input { width: 100%; padding: 8px; font: inherit; margin: 8px 0; }
 .row { display: flex; gap: 10px; }
+/* Ablauf auf dem Startbildschirm */
+#start { overflow-y: auto; justify-content: flex-start; padding-top: 8vh; }
+#ablauf { width: min(560px, 100%); text-align: left; background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 14px 18px; }
+#ablauf h2 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+#ablauf h3 { margin: 12px 0 4px; font-size: 14px; color: var(--gold); }
+#ablauf ul { margin: 0; padding-left: 4px; list-style: none; }
+#ablauf li { padding: 2px 0; }
+#ablauf li.done { color: #7ad08a; }
+.small-btn { font-size: 12px; padding: 4px 10px; }
+#progress { height: 6px; background: #333; border-radius: 3px; overflow: hidden; margin: 6px 0 8px; }
+#progressFill { height: 100%; width: 0; background: var(--gold); transition: width .3s; }

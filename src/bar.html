@@ -14,6 +14,18 @@
     <p>Wie lange willst du konzentriert lernen? Bis die Zeit um ist, bleibt nur die AI-SCHOOL offen.</p>
     <div id="durations"></div>
     <p class="small" id="stats"></p>
+
+    <!-- Ablauf: dein Projektstand, gelesen aus dem Projektordner (config.json → projectDir) -->
+    <div id="ablauf">
+      <h2>Ablauf <button id="refresh" class="ghost small-btn" title="Projektordner neu einlesen">Aktualisieren</button></h2>
+      <p id="ablaufInfo" class="small"></p>
+      <div id="progress" hidden><div id="progressFill"></div></div>
+      <ul id="steps"></ul>
+      <h3 id="devlogHead" hidden>Letzte Devlog-Einträge</h3>
+      <ul id="devlog"></ul>
+      <h3 id="mediaHead" hidden>Neueste Aufnahmen</h3>
+      <ul id="media"></ul>
+    </div>
     <button id="quitStart" class="ghost">Beenden</button>
   </section>
 
